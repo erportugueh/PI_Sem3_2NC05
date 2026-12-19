@@ -1,15 +1,27 @@
 package pt.ipp.isep.dei.shoprobot.planning.fsiap.usfa01;
 
+import pt.ipp.isep.dei.shoprobot.planning.fsiap.data.Uslp18Data;
+import pt.ipp.isep.dei.shoprobot.planning.fsiap.usfa02.RefrigeratedCompartment;
+
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 public class Usfa01Main {
 
     private static final double[] SPEEDS_MPS = {0.5, 1.0, 1.5};
     private static final double[] LOADS_KG = {0.0, 5.0, 10.0, 15.0, 20.0, 25.0, 30.0};
-    private static final double SAMPLE_COOLING_POWER_W = 50.0; // Atualizar com o P_cold da USFA02
+    /** P_cold elétrico da viagem de referência calculado pela USFA02 (compressor, COP = 2.0). */
+    private static final double SAMPLE_COOLING_POWER_W =
+            new RefrigeratedCompartment().referenceCoolingPowerW(RefrigeratedCompartment.SELECTED_TECHNOLOGY);
+
+    /** Condições das viagens reais (USLP18): piso de vinil, 1.0 m/s, carga = capacidade máxima do robô. */
+    private static final FloorType TRIP_FLOOR = FloorType.VINYL;
+    private static final double TRIP_SPEED_MPS = 1.0;
+    private static final Path USLP18_DIR = Path.of("data", "uslp18");
 
     public static void main(String[] args) throws Exception {
         EnergyModelCalculator energyCalc = new EnergyModelCalculator();
@@ -54,7 +66,176 @@ public class Usfa01Main {
                 SAMPLE_COOLING_POWER_W
         );
 
+        // 4. Viagens reais (USLP18): segmentos, esperas, P_cold da USFA02, bateria e reserva de 20 %
+        List<TripResult> trips = evaluateRealTrips(Uslp18Data.load(USLP18_DIR));
+        writeTripEnergyCsv(outDir.resolve("usfa01-trip-energy.csv"), trips);
+        writeTripEnergySvg(outDir.resolve("usfa01-trip-energy-breakdown.svg"), trips);
+
         System.out.println("Artefactos USFA01 completos gerados em: " + outDir.toAbsolutePath());
+    }
+
+    record TripResult(Uslp18Data.SubOrder subOrder, Uslp18Data.Robot robot,
+                      DeliveryTripPlanner.TripProfile profile, double robotMassKg, double loadKg,
+                      double coolingPowerW, TripEnergyEvaluator.EnergyBreakdown energy,
+                      TripEnergyEvaluator.Feasibility feasibility) {}
+
+    static List<TripResult> evaluateRealTrips(Uslp18Data data) {
+        DeliveryTripPlanner planner = new DeliveryTripPlanner();
+        BatteryPackModel battery = new BatteryPackModel();
+        TripEnergyEvaluator evaluator = new TripEnergyEvaluator(battery);
+        RefrigeratedCompartment compartment = new RefrigeratedCompartment();
+        Uslp18Data.Stop elevator = data.elevatorLocation();
+
+        List<TripResult> results = new ArrayList<>();
+        for (Uslp18Data.SubOrder so : data.subOrders()) {
+            Uslp18Data.Robot robot = data.robots().get(so.robotId());
+            Uslp18Data.Station st = data.stations().get(robot.stationId());
+            Uslp18Data.Stop station = new Uslp18Data.Stop(Uslp18Data.StopType.STATION, st.name(),
+                    st.level(), st.longitude(), st.latitude());
+            DeliveryTripPlanner.TripProfile profile = planner.buildRoundTrip(station, so.stops(), elevator);
+
+            double mR = robot.hasCooling()
+                    ? EnergyModelCalculator.REFRIGERATED_ROBOT_MASS_KG
+                    : EnergyModelCalculator.STANDARD_ROBOT_MASS_KG;
+            double load = Math.min(robot.maxWeightKg(), EnergyModelCalculator.MAX_LOAD_KG);
+            double pCold = 0.0;
+            if (robot.hasCooling()) {
+                double duration = profile.durationS(TRIP_SPEED_MPS);
+                double skylight = RefrigeratedCompartment.REFERENCE_SKYLIGHT_FRACTION
+                        * profile.movingTimeS(TRIP_SPEED_MPS);
+                pCold = compartment.tripCoolingPowerW(duration, skylight, profile.doorOpenings(),
+                        RefrigeratedCompartment.REFERENCE_PRODUCT_MASS_KG,
+                        RefrigeratedCompartment.SELECTED_TECHNOLOGY);
+            }
+            TripEnergyEvaluator.EnergyBreakdown e =
+                    evaluator.evaluate(mR, load, TRIP_FLOOR, TRIP_SPEED_MPS, pCold, profile);
+            results.add(new TripResult(so, robot, profile, mR, load, pCold, e,
+                    evaluator.feasibility(robot.batteryPercent(), e)));
+        }
+        return results;
+    }
+
+    private static void writeTripEnergyCsv(Path csvPath, List<TripResult> trips) throws Exception {
+        double eMax = new BatteryPackModel().maxEnergyJ();
+        StringBuilder sb = new StringBuilder();
+        sb.append("order_id,sub_order_id,robot_id,refrigerated,robot_mass_kg,load_kg,distance_m,")
+          .append("moving_time_s,wait_time_s,shop_visits,level_changes,door_openings,p_cold_w,")
+          .append("traction_j,auxiliary_j,cooling_j,joule_j,total_chemical_j,total_wh,")
+          .append("dominant_component,initial_soc_percent,final_soc_percent,min_departure_soc_percent,action\n");
+        for (TripResult t : trips) {
+            TripEnergyEvaluator.EnergyBreakdown e = t.energy();
+            double usedPct = 100.0 * e.chemicalJ() / eMax;
+            sb.append(String.format(Locale.US,
+                    "%s,%s,%s,%b,%.1f,%.1f,%.2f,%.1f,%.1f,%d,%d,%d,%.4f,%.1f,%.1f,%.1f,%.1f,%.1f,%.2f,%s,%.1f,%.2f,%.2f,%s\n",
+                    t.subOrder().orderId(), t.subOrder().subOrderId(), t.robot().robotId(), t.robot().hasCooling(),
+                    t.robotMassKg(), t.loadKg(), t.profile().distanceM(), e.movingTimeS(), e.waitTimeS(),
+                    t.profile().shopVisits(), t.profile().levelChanges(), t.profile().doorOpenings(),
+                    t.coolingPowerW(), e.tractionJ(), e.auxiliaryJ(), e.coolingJ(), e.jouleJ(), e.chemicalJ(),
+                    e.chemicalJ() / 3600.0, e.dominantComponent(), t.robot().batteryPercent(),
+                    t.feasibility().remainingPercent(),
+                    100.0 * BatteryPackModel.MIN_RESERVE_FRACTION + usedPct, t.feasibility().action()));
+        }
+        Files.writeString(csvPath, sb.toString(), StandardCharsets.UTF_8);
+    }
+
+    /** Barras empilhadas: energia (Wh) por componente em cada sub-encomenda. */
+    private static void writeTripEnergySvg(Path svgPath, List<TripResult> trips) throws Exception {
+        int width = 980;
+        int height = 560;
+        int ml = 85;
+        int mr = 210;
+        int mt = 60;
+        int mb = 110;
+        int pw = width - ml - mr;
+        int ph = height - mt - mb;
+        String[] names = {"Tração", "Auxiliar (P_aux)", "Refrigeração (P_cold)", "Perdas Joule"};
+        String[] colors = {"#1f77b4", "#ff7f0e", "#2ca02c", "#d62728"};
+
+        double maxWh = 0.0;
+        for (TripResult t : trips) {
+            maxWh = Math.max(maxWh, t.energy().chemicalJ() / 3600.0);
+        }
+        double yMax = Math.max(10.0, Math.ceil(maxWh / 10.0) * 10.0);
+
+        StringBuilder svg = new StringBuilder();
+        svg.append(String.format(Locale.US,
+                "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"%d\" height=\"%d\" viewBox=\"0 0 %d %d\">\n",
+                width, height, width, height));
+        svg.append("<rect width=\"100%\" height=\"100%\" fill=\"#ffffff\"/>\n");
+        svg.append(String.format(Locale.US,
+                "<text x=\"%.1f\" y=\"32\" font-family=\"Arial, sans-serif\" font-size=\"15\" font-weight=\"bold\" "
+                + "text-anchor=\"middle\" fill=\"#111111\">%s</text>\n", ml + pw / 2.0,
+                escapeXml(String.format(Locale.US,
+                        "USFA01: Energia por viagem (USLP18) — v = %.1f m/s, piso %s, ida e volta à estação",
+                        TRIP_SPEED_MPS, TRIP_FLOOR.getLabel()))));
+
+        for (int i = 0; i <= 5; i++) {
+            double val = yMax / 5 * i;
+            double y = mt + ph - val / yMax * ph;
+            svg.append(String.format(Locale.US,
+                    "<line x1=\"%d\" y1=\"%.1f\" x2=\"%d\" y2=\"%.1f\" stroke=\"#e2e2e2\"/>\n", ml, y, ml + pw, y));
+            svg.append(String.format(Locale.US,
+                    "<text x=\"%d\" y=\"%.1f\" font-family=\"Arial, sans-serif\" font-size=\"12\" text-anchor=\"end\">%.0f</text>\n",
+                    ml - 10, y + 4, val));
+        }
+
+        double slot = (double) pw / trips.size();
+        double barW = slot * 0.6;
+        for (int i = 0; i < trips.size(); i++) {
+            TripEnergyEvaluator.EnergyBreakdown e = trips.get(i).energy();
+            double[] parts = {e.tractionJ(), e.auxiliaryJ(), e.coolingJ(), e.jouleJ()};
+            double x = ml + i * slot + (slot - barW) / 2.0;
+            double yBase = mt + ph;
+            for (int k = 0; k < parts.length; k++) {
+                double h = parts[k] / 3600.0 / yMax * ph;
+                yBase -= h;
+                svg.append(String.format(Locale.US,
+                        "<rect x=\"%.1f\" y=\"%.1f\" width=\"%.1f\" height=\"%.2f\" fill=\"%s\"/>\n",
+                        x, yBase, barW, h, colors[k]));
+            }
+            String label = trips.get(i).subOrder().subOrderId() + " (" + trips.get(i).robot().robotId()
+                    + (trips.get(i).robot().hasCooling() ? ", refr." : "") + ")";
+            double cx = x + barW / 2.0;
+            svg.append(String.format(Locale.US,
+                    "<text x=\"%.1f\" y=\"%d\" font-family=\"Arial, sans-serif\" font-size=\"10\" "
+                    + "text-anchor=\"end\" transform=\"rotate(-45 %.1f %d)\">%s</text>\n",
+                    cx, mt + ph + 14, cx, mt + ph + 14, escapeXml(label)));
+        }
+
+        svg.append(String.format(Locale.US,
+                "<line x1=\"%d\" y1=\"%d\" x2=\"%d\" y2=\"%d\" stroke=\"#000\" stroke-width=\"1.5\"/>\n",
+                ml, mt + ph, ml + pw, mt + ph));
+        svg.append(String.format(Locale.US,
+                "<line x1=\"%d\" y1=\"%d\" x2=\"%d\" y2=\"%d\" stroke=\"#000\" stroke-width=\"1.5\"/>\n",
+                ml, mt, ml, mt + ph));
+        svg.append(String.format(Locale.US,
+                "<text x=\"%.1f\" y=\"%d\" font-family=\"Arial, sans-serif\" font-size=\"13\" font-weight=\"bold\" "
+                + "text-anchor=\"middle\">Sub-encomenda (robô)</text>\n", ml + pw / 2.0, height - 12));
+        svg.append(String.format(Locale.US,
+                "<text x=\"24\" y=\"%.1f\" font-family=\"Arial, sans-serif\" font-size=\"13\" font-weight=\"bold\" "
+                + "text-anchor=\"middle\" transform=\"rotate(-90 24 %.1f)\">Energia retirada à bateria, E (W·h; 1 W·h = 3600 J)</text>\n",
+                mt + ph / 2.0, mt + ph / 2.0));
+
+        int legX = ml + pw + 18;
+        svg.append(String.format(Locale.US,
+                "<text x=\"%d\" y=\"%d\" font-family=\"Arial, sans-serif\" font-size=\"13\" font-weight=\"bold\">Componente</text>\n",
+                legX, mt + 10));
+        for (int k = 0; k < names.length; k++) {
+            int y = mt + 34 + k * 24;
+            svg.append(String.format(Locale.US,
+                    "<rect x=\"%d\" y=\"%d\" width=\"16\" height=\"12\" fill=\"%s\"/>\n", legX, y - 10, colors[k]));
+            svg.append(String.format(Locale.US,
+                    "<text x=\"%d\" y=\"%d\" font-family=\"Arial, sans-serif\" font-size=\"11\">%s</text>\n",
+                    legX + 22, y, escapeXml(names[k])));
+        }
+        svg.append(String.format(Locale.US,
+                "<text x=\"%d\" y=\"%d\" font-family=\"Arial, sans-serif\" font-size=\"11\">Carga = máx. do robô (25 kg)</text>\n",
+                legX, mt + 150));
+        svg.append(String.format(Locale.US,
+                "<text x=\"%d\" y=\"%d\" font-family=\"Arial, sans-serif\" font-size=\"11\">P_cold: USFA02, compressor</text>\n",
+                legX, mt + 168));
+        svg.append("</svg>\n");
+        Files.writeString(svgPath, svg.toString(), StandardCharsets.UTF_8);
     }
 
     private static void writeMultiConditionSvg(Path outputPath,

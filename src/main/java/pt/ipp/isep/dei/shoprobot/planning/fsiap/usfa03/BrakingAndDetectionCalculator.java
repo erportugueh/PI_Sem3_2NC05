@@ -111,6 +111,16 @@ public class BrakingAndDetectionCalculator {
         return new OpticalGlassReflection(r0, t0);
     }
 
+    /**
+     * Placa de vidro com duas interfaces (ar-vidro e vidro-ar), sem absorção e somando as
+     * reflexões múltiplas incoerentes: R = 2 R0 / (1 + R0), T = 1 - R.
+     */
+    public OpticalGlassReflection glassPaneReflection(double n1, double n2) {
+        double r0 = normalGlassReflection(n1, n2).reflectedFractionR0();
+        double r = 2.0 * r0 / (1.0 + r0);
+        return new OpticalGlassReflection(r, 1.0 - r);
+    }
+
     public double maxSafeSpeedMps(double robotMassKg, double loadMassKg, SurfaceCondition surface,
                                   double detectionRangeM, double safetyMarginM) {
         validateNonNegative(detectionRangeM, "detectionRangeM");

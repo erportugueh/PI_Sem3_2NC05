@@ -1,5 +1,7 @@
 package pt.ipp.isep.dei.shoprobot.planning.fsiap.usfa03;
 
+import pt.ipp.isep.dei.shoprobot.planning.fsiap.data.Uslp18Data;
+
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -10,14 +12,28 @@ public class Usfa03Main {
     private static final double[] SPEEDS_MPS = {0.5, 1.0, 1.5};
     private static final double[] LOADS_KG = {0.0, 5.0, 10.0, 15.0, 20.0, 25.0, 30.0};
 
+    /**
+     * Alcance efetivo de deteção usado no dimensionamento (m): valor conservador, muito abaixo do alcance
+     * nominal de um LiDAR 2D de 905 nm, para cobrir alvos de baixa refletividade (roupa escura),
+     * vidro (R ~ 8 %) e oclusões por pessoas num corredor movimentado.
+     */
+    static final double DETECTION_RANGE_M = 3.0;
+    /**
+     * Margem de segurança (m): folga mínima de ~0.5 m até à pessoa/obstáculo mais ~0.5 m que um peão a
+     * ~1.4 m/s percorre na sua direção durante t_r = 0.3 s (~0.4 m), arredondado.
+     */
+    static final double SAFETY_MARGIN_M = 1.0;
+    /** Velocidade máxima de cruzeiro estudada (m/s); limita a velocidade de operação. */
+    static final double MAX_CRUISE_SPEED_MPS = 1.5;
+
     public static void main(String[] args) throws Exception {
         BrakingAndDetectionCalculator calc = new BrakingAndDetectionCalculator();
         Path outDir = Path.of("output", "usfa03");
         Files.createDirectories(outDir);
 
         double boxFrictionCoeff = 0.40;  // coeficiente estático produto-caixa justificado
-        double detectionRangeM = 3.0;    // alcance efetivo de deteção (m)
-        double safetyMarginM = 1.0;      // margem de segurança (m)
+        double detectionRangeM = DETECTION_RANGE_M;
+        double safetyMarginM = SAFETY_MARGIN_M;
 
         // 1. Exportar CSV completo (NFR03)
         writeFullBrakingCsv(
@@ -47,7 +63,34 @@ public class Usfa03Main {
                 boxFrictionCoeff
         );
 
+        // 5. Velocidade máxima segura de cada robô da frota (export-robots.csv), com e sem carga
+        writeFleetSafeSpeedCsv(outDir.resolve("usfa03-fleet-max-safe-speed.csv"), calc,
+                Uslp18Data.load(Path.of("data", "uslp18")));
+
         System.out.println("Artefactos USFA03 completos gerados em: " + outDir.toAbsolutePath());
+    }
+
+    static void writeFleetSafeSpeedCsv(Path csvPath, BrakingAndDetectionCalculator calc,
+                                       Uslp18Data data) throws Exception {
+        StringBuilder sb = new StringBuilder();
+        sb.append("robot_id,refrigerated,robot_mass_kg,load_kg,surface,deceleration_m_s2,limited_by,")
+          .append("max_safe_speed_m_s,operating_speed_limit_m_s\n");
+        for (Uslp18Data.Robot r : data.robots().values()) {
+            double mR = r.hasCooling()
+                    ? BrakingAndDetectionCalculator.REFRIGERATED_ROBOT_MASS_KG
+                    : BrakingAndDetectionCalculator.STANDARD_ROBOT_MASS_KG;
+            double maxLoad = Math.min(r.maxWeightKg(), BrakingAndDetectionCalculator.MAX_LOAD_KG);
+            for (double load : new double[]{0.0, maxLoad}) {
+                for (SurfaceCondition surface : SurfaceCondition.values()) {
+                    BrakingAndDetectionCalculator.BrakingMetrics m = calc.computeBrakingMetrics(mR, load, 1.0, surface);
+                    double vSafe = calc.maxSafeSpeedMps(mR, load, surface, DETECTION_RANGE_M, SAFETY_MARGIN_M);
+                    sb.append(String.format(Locale.US, "%s,%b,%.1f,%.1f,%s,%.4f,%s,%.4f,%.2f\n",
+                            r.robotId(), r.hasCooling(), mR, load, surface.getLabel(), m.effectiveDecelMps2(),
+                            m.limitedByMotor() ? "motor" : "grip", vSafe, Math.min(vSafe, MAX_CRUISE_SPEED_MPS)));
+                }
+            }
+        }
+        Files.writeString(csvPath, sb.toString(), StandardCharsets.UTF_8);
     }
 
     private static void writeFullBrakingCsv(Path csvPath,

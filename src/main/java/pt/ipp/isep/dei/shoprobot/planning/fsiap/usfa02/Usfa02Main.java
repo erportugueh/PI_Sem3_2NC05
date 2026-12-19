@@ -1,5 +1,8 @@
 package pt.ipp.isep.dei.shoprobot.planning.fsiap.usfa02;
 
+import pt.ipp.isep.dei.shoprobot.planning.fsiap.data.Uslp18Data;
+import pt.ipp.isep.dei.shoprobot.planning.fsiap.usfa01.DeliveryTripPlanner;
+
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -8,7 +11,12 @@ import java.util.Locale;
 
 public class Usfa02Main {
 
-    private record ScenarioSpec(String csvKey, String chartLabel, List<ThermalBalanceCalculator.WallSegmentThermal> segments, int doorOpenings) {}
+    private record ScenarioSpec(String csvKey, String chartLabel, List<ThermalBalanceCalculator.WallSegmentThermal> segments,
+                                int doorOpenings, double productMassKg) {}
+
+    /** Massas de produtos refrigerados estudadas (kg) -> capacidade térmica C = rho V c_p + m c_prod. */
+    private static final double[] PRODUCT_MASSES_KG = {0.0, 1.0, 5.0, 10.0, 25.0};
+    private static final double TRIP_SPEED_MPS = 1.0;
 
     public static void main(String[] args) throws Exception {
         ThermalBalanceCalculator calc = new ThermalBalanceCalculator();
@@ -27,35 +35,46 @@ public class Usfa02Main {
         double interiorTempC = ThermalBalanceCalculator.INTERIOR_TEMP_C;   // 4.0 °C
         double maxSafeTempC = ThermalBalanceCalculator.MAX_SAFE_TEMP_C;    // 8.0 °C
         double tripDurationS = 3600.0;                                     // 60 min (3600 s)
-        double productCoolingHeatJ = 0.0;                                  // carga adicional dos produtos (J)
+        double productMassKg = RefrigeratedCompartment.REFERENCE_PRODUCT_MASS_KG; // 10 kg de produtos refrigerados
+        double productCoolingHeatJ = calc.productCoolingHeatJ(productMassKg,
+                ThermalBalanceCalculator.PRODUCT_LOADING_TEMP_C, interiorTempC); // m c (T_carga - T_i)
 
         List<ScenarioSpec> scenarios = List.of(
                 new ScenarioSpec(
                         "shade_only_0_openings",
                         "1. Paredes (sombra)",
                         List.of(new ThermalBalanceCalculator.WallSegmentThermal(tripDurationS, false)),
-                        0
+                        0, 0.0
                 ),
                 new ScenarioSpec(
                         "shade_3_door_openings",
-                        "2. Paredes + 3 portas",
+                        "2. + 3 portas",
                         List.of(new ThermalBalanceCalculator.WallSegmentThermal(tripDurationS, false)),
-                        3
+                        3, 0.0
                 ),
                 new ScenarioSpec(
                         "50pct_skylight_3_openings",
-                        "3. 50% clarabóia + 3 portas",
+                        "3. + 50% clarabóia",
                         List.of(
                                 new ThermalBalanceCalculator.WallSegmentThermal(tripDurationS * 0.5, false),
                                 new ThermalBalanceCalculator.WallSegmentThermal(tripDurationS * 0.5, true)
                         ),
-                        3
+                        3, 0.0
                 ),
                 new ScenarioSpec(
-                        "100pct_skylight_3_openings",
-                        "4. 100% clarabóia + 3 portas",
+                        "50pct_skylight_3_openings_10kg_products",
+                        "4. + 10 kg produtos",
+                        List.of(
+                                new ThermalBalanceCalculator.WallSegmentThermal(tripDurationS * 0.5, false),
+                                new ThermalBalanceCalculator.WallSegmentThermal(tripDurationS * 0.5, true)
+                        ),
+                        3, productMassKg
+                ),
+                new ScenarioSpec(
+                        "100pct_skylight_3_openings_10kg_products",
+                        "5. 100% clarabóia",
                         List.of(new ThermalBalanceCalculator.WallSegmentThermal(tripDurationS, true)),
-                        3
+                        3, productMassKg
                 )
         );
 
@@ -79,7 +98,80 @@ public class Usfa02Main {
                 scenarios, productCoolingHeatJ, tripDurationS
         );
 
+        // 4. Decisão em caso de "Hardware failure" nas viagens reais refrigeradas (USLP18)
+        writeRealTripFailureCsv(outDir.resolve("usfa02-failure-decisions-real-trips.csv"),
+                Uslp18Data.load(Path.of("data", "uslp18")));
+
+        // 5. Comparação com as leituras do componente Sensors (gth), se existir o registo
+        Path gthLog = Path.of("data", "gth", "gth-readings.txt");
+        if (Files.exists(gthLog)) {
+            writeGthComparisonCsv(outDir.resolve("usfa02-gth-vs-model.csv"), gthLog);
+        } else {
+            System.out.println("Sem registo gth em " + gthLog + " - comparação com o modelo não executada.");
+        }
+
         System.out.println("Artefactos USFA02 completos gerados em: " + outDir.toAbsolutePath());
+    }
+
+    /**
+     * Para cada viagem de um robô refrigerado, pior caso: a falha ocorre à partida da estação e o tempo
+     * restante é o tempo até chegar ao local de entrega. Compara com t_max para m_prod = 1, 10 e 25 kg.
+     */
+    static void writeRealTripFailureCsv(Path csvPath, Uslp18Data data) throws Exception {
+        DeliveryTripPlanner planner = new DeliveryTripPlanner();
+        RefrigeratedCompartment comp = new RefrigeratedCompartment();
+        Uslp18Data.Stop elevator = data.elevatorLocation();
+        double[] masses = {1.0, 10.0, 25.0};
+
+        StringBuilder sb = new StringBuilder();
+        sb.append("order_id,sub_order_id,robot_id,time_to_delivery_s,product_mass_kg,tau_s,time_to_tmax_s,action\n");
+        for (Uslp18Data.SubOrder so : data.subOrders()) {
+            Uslp18Data.Robot robot = data.robots().get(so.robotId());
+            if (!robot.hasCooling()) {
+                continue;
+            }
+            Uslp18Data.Station st = data.stations().get(robot.stationId());
+            Uslp18Data.Stop station = new Uslp18Data.Stop(Uslp18Data.StopType.STATION, st.name(),
+                    st.level(), st.longitude(), st.latitude());
+            double toDelivery = timeToDeliveryS(planner.buildRoundTrip(station, so.stops(), elevator));
+            for (double m : masses) {
+                sb.append(String.format(Locale.US, "%s,%s,%s,%.1f,%.1f,%.1f,%.1f,%s\n",
+                        so.orderId(), so.subOrderId(), robot.robotId(), toDelivery, m,
+                        comp.timeConstantS(m), comp.timeToMaxTempS(m), comp.failureAction(m, toDelivery)));
+            }
+        }
+        Files.writeString(csvPath, sb.toString(), StandardCharsets.UTF_8);
+    }
+
+    /** Tempo desde a partida até chegar ao local de entrega (deslocações + esperas anteriores). */
+    static double timeToDeliveryS(DeliveryTripPlanner.TripProfile profile) {
+        double t = 0.0;
+        for (DeliveryTripPlanner.Segment seg : profile.segments()) {
+            t += seg.distanceM() / TRIP_SPEED_MPS;
+            if (seg.to().type() == Uslp18Data.StopType.DELIVERY) {
+                return t;
+            }
+            t += seg.waitAtArrivalS();
+        }
+        return t;
+    }
+
+    /** Leituras gth (uma resposta JSON por linha, período de 10 s) vs. modelo com 10 kg de produtos. */
+    private static void writeGthComparisonCsv(Path csvPath, Path gthLog) throws Exception {
+        List<String> lines = Files.readAllLines(gthLog, StandardCharsets.UTF_8).stream()
+                .filter(l -> l.contains("temp")).toList();
+        GthSensorComparator comparator = new GthSensorComparator();
+        RefrigeratedCompartment comp = new RefrigeratedCompartment();
+        List<GthSensorComparator.Comparison> rows = comparator.compare(lines, 10.0, 5,
+                ThermalBalanceCalculator.AMBIENT_TEMP_C, ThermalBalanceCalculator.INTERIOR_TEMP_C,
+                comp.timeConstantS(RefrigeratedCompartment.REFERENCE_PRODUCT_MASS_KG));
+        StringBuilder sb = new StringBuilder("time_s,measured_median_c,model_c,residual_c\n");
+        for (GthSensorComparator.Comparison c : rows) {
+            sb.append(String.format(Locale.US, "%.1f,%.2f,%.2f,%.2f\n",
+                    c.timeS(), c.measuredC(), c.modelC(), c.residualC()));
+        }
+        Files.writeString(csvPath, sb.toString(), StandardCharsets.UTF_8);
+        System.out.printf(Locale.US, "gth vs modelo: desvio máximo = %.2f °C%n", comparator.maxAbsResidualC(rows));
     }
 
     private static void writeFullThermalCsv(Path csvPath,
@@ -93,30 +185,32 @@ public class Usfa02Main {
                                             double productCoolingHeatJ,
                                             double tripDurationS) throws Exception {
         double rTot = calc.totalThermalResistanceKW(areaM2);
-        double[] capacitiesJK = {500.0, 2000.0, 5000.0, 10000.0};
+        double airVolumeM3 = new RefrigeratedCompartment().volumeM3();
 
         StringBuilder sb = new StringBuilder();
         sb.append("scenario,technology,cop,r_tot_k_per_w,avg_thermal_load_w,cooling_electrical_power_p_cold_w,")
-          .append("thermal_capacity_j_per_k,time_constant_tau_s,time_to_tmax_8c_s,time_to_tmax_8c_min,action_for_600s_remaining\n");
+          .append("product_mass_kg,thermal_capacity_j_per_k,time_constant_tau_s,time_to_tmax_8c_s,time_to_tmax_8c_min,action_for_1800s_remaining\n");
 
         for (ScenarioSpec scen : scenarios) {
             double totalHeatJ = calc.totalTripThermalEnergyJ(
                     areaM2, ambientTempC, interiorTempC, scen.segments(),
-                    scen.doorOpenings(), exchangedAirPerOpeningM3, productCoolingHeatJ
+                    scen.doorOpenings(), exchangedAirPerOpeningM3,
+                    calc.productCoolingHeatJ(scen.productMassKg(), ThermalBalanceCalculator.PRODUCT_LOADING_TEMP_C, interiorTempC)
             );
             double avgThermalPowerW = totalHeatJ / tripDurationS;
 
             for (CoolingTechnology tech : CoolingTechnology.values()) {
                 double pColdW = calc.coolingElectricalPowerW(totalHeatJ, tripDurationS, tech);
-                for (double cTh : capacitiesJK) {
+                for (double mProd : PRODUCT_MASSES_KG) {
+                    double cTh = calc.thermalCapacityJK(airVolumeM3, mProd);
                     double tauS = calc.thermalTimeConstantS(areaM2, cTh);
                     double tMaxS = calc.timeToReachMaxTempS(ambientTempC, interiorTempC, maxSafeTempC, tauS);
-                    String action = calc.failureAction(ambientTempC, interiorTempC, maxSafeTempC, tauS, 600.0);
+                    String action = calc.failureAction(ambientTempC, interiorTempC, maxSafeTempC, tauS, 1800.0);
 
                     sb.append(String.format(Locale.US,
-                            "%s,%s,%.1f,%.6f,%.4f,%.4f,%.1f,%.2f,%.2f,%.2f,%s\n",
+                            "%s,%s,%.1f,%.6f,%.4f,%.4f,%.1f,%.2f,%.2f,%.2f,%.2f,%s\n",
                             scen.csvKey(), tech.getLabel(), tech.getCop(), rTot,
-                            avgThermalPowerW, pColdW, cTh, tauS, tMaxS, tMaxS / 60.0, action));
+                            avgThermalPowerW, pColdW, mProd, cTh, tauS, tMaxS, tMaxS / 60.0, action));
                 }
             }
         }
@@ -139,18 +233,18 @@ public class Usfa02Main {
         int pw = width - ml - mr;
         int ph = height - mt - mb;
 
-        double maxTimeS = 3600.0;
+        double maxTimeS = 14400.0;
         double minTempC = 0.0;
         double maxTempC = 24.0;
 
-        double[] capacities = {500.0, 2000.0, 5000.0, 10000.0};
-        String[] labels = {
-                "Compartimento vazio (C_th = 500 J/K)",
-                "Carga leve (C_th = 2000 J/K)",
-                "Carga média (C_th = 5000 J/K)",
-                "Carga elevada (C_th = 10000 J/K)"
-        };
-        String[] colors = {"#d62728", "#1f77b4", "#ff7f0e", "#2ca02c"};
+        double airVolumeM3 = new RefrigeratedCompartment().volumeM3();
+        double[] capacities = new double[PRODUCT_MASSES_KG.length];
+        String[] labels = new String[PRODUCT_MASSES_KG.length];
+        for (int i = 0; i < capacities.length; i++) {
+            capacities[i] = calc.thermalCapacityJK(airVolumeM3, PRODUCT_MASSES_KG[i]);
+            labels[i] = String.format(Locale.US, "m_prod = %.0f kg (C = %.0f J/K)", PRODUCT_MASSES_KG[i], capacities[i]);
+        }
+        String[] colors = {"#d62728", "#9467bd", "#1f77b4", "#ff7f0e", "#2ca02c"};
 
         StringBuilder svg = new StringBuilder();
         svg.append(String.format(Locale.US,
@@ -174,7 +268,7 @@ public class Usfa02Main {
         }
 
         // Grelha vertical e ticks X (s)
-        for (int tS = 0; tS <= 3600; tS += 600) {
+        for (int tS = 0; tS <= 14400; tS += 1800) {
             double xPx = ml + (tS / maxTimeS) * pw;
             svg.append(String.format(Locale.US,
                     "<line x1=\"%.1f\" y1=\"%d\" x2=\"%.1f\" y2=\"%d\" stroke=\"#f2f2f2\" stroke-width=\"1\"/>\n",
@@ -211,13 +305,13 @@ public class Usfa02Main {
         int legX = ml + pw + 18;
         int legY = mt + 10;
         svg.append(String.format(Locale.US,
-                "<text x=\"%d\" y=\"%d\" font-family=\"Arial, sans-serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#111111\">Capacidade Térmica</text>\n",
+                "<text x=\"%d\" y=\"%d\" font-family=\"Arial, sans-serif\" font-size=\"13\" font-weight=\"bold\" fill=\"#111111\">Produtos no compartimento</text>\n",
                 legX, legY));
 
         for (int i = 0; i < capacities.length; i++) {
             double tau = calc.thermalTimeConstantS(areaM2, capacities[i]);
             StringBuilder pts = new StringBuilder();
-            for (int s = 0; s <= 3600; s += 60) {
+            for (int s = 0; s <= 14400; s += 30) {
                 double temp = calc.temperatureAfterFailureC(ambientTempC, initialTempC, s, tau);
                 double x = ml + (s / maxTimeS) * pw;
                 double y = mt + ph - ((temp - minTempC) / (maxTempC - minTempC)) * ph;
@@ -266,7 +360,7 @@ public class Usfa02Main {
         int pw = width - ml - mr;
         int ph = height - mt - mb;
 
-        double maxPowerW = 50.0;
+        double maxPowerW = 140.0;
 
         StringBuilder svg = new StringBuilder();
         svg.append(String.format(Locale.US,
@@ -279,7 +373,7 @@ public class Usfa02Main {
                 ml + pw / 2.0));
 
         // Grelha horizontal e ticks Y (W)
-        for (int yVal = 0; yVal <= 50; yVal += 10) {
+        for (int yVal = 0; yVal <= 140; yVal += 20) {
             double yPx = mt + ph - (yVal / maxPowerW) * ph;
             svg.append(String.format(Locale.US,
                     "<line x1=\"%d\" y1=\"%.1f\" x2=\"%d\" y2=\"%.1f\" stroke=\"#e2e2e2\" stroke-width=\"1\"/>\n",
@@ -299,7 +393,7 @@ public class Usfa02Main {
 
         svg.append(String.format(Locale.US,
                 "<text x=\"%.1f\" y=\"%d\" font-family=\"Arial, sans-serif\" font-size=\"13\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#111111\">" +
-                "Cenário operacional da entrega (duração = 3600 s)</text>\n",
+                "Cenário cumulativo da entrega (duração = 3600 s; produtos carregados a 8 °C)</text>\n",
                 ml + pw / 2.0, height - 20));
         svg.append(String.format(Locale.US,
                 "<text x=\"24\" y=\"%.1f\" font-family=\"Arial, sans-serif\" font-size=\"13\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#111111\" " +
@@ -313,7 +407,8 @@ public class Usfa02Main {
             ScenarioSpec scen = scenarios.get(i);
             double totalHeatJ = calc.totalTripThermalEnergyJ(
                     areaM2, ambientTempC, interiorTempC, scen.segments(),
-                    scen.doorOpenings(), exchangedAirPerOpeningM3, productCoolingHeatJ
+                    scen.doorOpenings(), exchangedAirPerOpeningM3,
+                    calc.productCoolingHeatJ(scen.productMassKg(), ThermalBalanceCalculator.PRODUCT_LOADING_TEMP_C, interiorTempC)
             );
             double pPeltier = calc.coolingElectricalPowerW(totalHeatJ, tripDurationS, CoolingTechnology.PELTIER);
             double pComp = calc.coolingElectricalPowerW(totalHeatJ, tripDurationS, CoolingTechnology.COMPRESSOR);

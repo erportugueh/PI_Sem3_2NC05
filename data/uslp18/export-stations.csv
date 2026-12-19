@@ -1,0 +1,7 @@
+﻿Station id,Name,Level,Location coordinate,Max capacity
+S001,"Estação Entrada Norte, near FNAC",0.0,"(-8.654843, 41.181305)",10
+S002,"Estação Entrada Sul, near Primark",0.0,"(-8.655359, 41.179406)",12
+S003,"Estação Praça Central, near Bertrand",0.0,"(-8.654570, 41.180255)",10
+S004,"Estação Zona Restauração, near Burger King",1.0,"(-8.655119, 41.180542)",12
+S005,"Estação Cinema, near Cinema NOS",2.0,"(-8.655486, 41.180467)",12
+S006,"Estação Hipermercado, near Continente",0.0,"(-8.657843, 41.182393)",12

@@ -17,6 +17,10 @@ public class ThermalBalanceCalculator {
     public static final double AIR_SPECIFIC_HEAT_J_KGK = 1005.0;
     public static final double SOLAR_IRRADIANCE_W_M2 = 300.0;
     public static final double BODY_ABSORPTIVITY = 0.3;
+    /** Calor específico de produtos refrigerados (laticínios/carne/peixe acima da congelação: 3.0-3.9 kJ/(kg K)). */
+    public static final double PRODUCT_SPECIFIC_HEAT_J_KGK = 3500.0;
+    /** Temperatura dos produtos ao serem carregados (limite T_max, hipótese conservativa). */
+    public static final double PRODUCT_LOADING_TEMP_C = 8.0;
 
     public record WallSegmentThermal(double durationS, boolean underSkylight) {}
 
@@ -92,6 +96,27 @@ public class ThermalBalanceCalculator {
 
         double doorsEnergyJ = doorOpeningsCount * doorOpeningHeatJ(exchangedAirVolumePerOpeningM3, ambientTempC, interiorTempC);
         return wallEnergyJ + doorsEnergyJ + productCoolingHeatJ;
+    }
+
+    /**
+     * Calor sensível a retirar aos produtos refrigerados carregados: Q = m c (T_carga - T_i).
+     * Se os produtos já estiverem à temperatura interior (ou abaixo), não há carga adicional.
+     */
+    public double productCoolingHeatJ(double productMassKg, double loadingTempC, double interiorTempC) {
+        validateNonNegative(productMassKg, "productMassKg");
+        double deltaT = Math.max(0.0, loadingTempC - interiorTempC);
+        return productMassKg * PRODUCT_SPECIFIC_HEAT_J_KGK * deltaT;
+    }
+
+    /**
+     * Capacidade térmica efetiva do conteúdo do compartimento: C = rho V_ar c_p + m_prod c_prod.
+     * A capacidade da estrutura interior (forro) é desprezada, o que é conservativo (tau menor).
+     */
+    public double thermalCapacityJK(double airVolumeM3, double productMassKg) {
+        validateNonNegative(airVolumeM3, "airVolumeM3");
+        validateNonNegative(productMassKg, "productMassKg");
+        return AIR_DENSITY_KG_M3 * airVolumeM3 * AIR_SPECIFIC_HEAT_J_KGK
+                + productMassKg * PRODUCT_SPECIFIC_HEAT_J_KGK;
     }
 
     public double coolingElectricalPowerW(double totalThermalEnergyJ, double tripDurationS, CoolingTechnology technology) {

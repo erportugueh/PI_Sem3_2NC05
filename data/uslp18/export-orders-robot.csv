@@ -1,0 +1,16 @@
+﻿Order ID,Sub-Order ID,Start time,Delivery time,Robot ID,Customer name,Customer email
+O00001,O00001-1,2026-10-06 18:07,2026-10-06 18:30,R0007,Ana Silva,ana.silva@example.com
+O00001,O00001-2,2026-10-06 17:51,2026-10-06 18:30,R0002,Ana Silva,ana.silva@example.com
+O00002,O00002-1,2026-10-09 14:43,2026-10-09 15:30,R0013,Bruno Santos,bruno.santos@example.com
+O00002,O00002-2,2026-10-09 14:41,2026-10-09 15:30,R0002,Bruno Santos,bruno.santos@example.com
+O00003,O00003-1,2026-10-05 18:09,2026-10-05 18:45,R0019,Carla Mendes,carla.mendes@example.com
+O00006,O00006-1,2026-10-07 16:08,2026-10-07 16:45,R0007,Fernando Rocha,fernando.rocha@example.com
+O00006,O00006-2,2026-10-07 16:07,2026-10-07 16:45,R0013,Fernando Rocha,fernando.rocha@example.com
+O00006,O00006-3,2026-10-07 16:09,2026-10-07 16:45,R0002,Fernando Rocha,fernando.rocha@example.com
+O00008,O00008-1,2026-10-15 14:25,2026-10-15 14:45,R0013,Diogo Neves,diogo.neves@example.com
+O00009,O00009-1,2026-10-09 16:25,2026-10-09 17:00,R0007,Eduardo Silva,eduardo.silva@example.com
+O00009,O00009-2,2026-10-09 16:35,2026-10-09 17:00,R0013,Eduardo Silva,eduardo.silva@example.com
+O00009,O00009-3,2026-10-09 16:34,2026-10-09 17:00,R0029,Eduardo Silva,eduardo.silva@example.com
+O00010,O00010-1,2026-10-06 12:39,2026-10-06 13:15,R0007,Filipa Castro,filipa.castro@example.com
+O00010,O00010-2,2026-10-06 12:51,2026-10-06 13:15,R0029,Filipa Castro,filipa.castro@example.com
+O00010,O00010-3,2026-10-06 12:41,2026-10-06 13:15,R0002,Filipa Castro,filipa.castro@example.com

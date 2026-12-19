@@ -1,0 +1,16 @@
+order_id,sub_order_id,robot_id,refrigerated,robot_mass_kg,load_kg,distance_m,moving_time_s,wait_time_s,shop_visits,level_changes,door_openings,p_cold_w,traction_j,auxiliary_j,cooling_j,joule_j,total_chemical_j,total_wh,dominant_component,initial_soc_percent,final_soc_percent,min_departure_soc_percent,action
+O00001,O00001-1,R0007,true,45.0,25.0,244.11,244.1,1800.0,1,2,2,41.5901,3143.1,61323.3,85014.9,364.4,149845.7,41.62,Cooling (P_cold),47.0,41.49,25.51,Continue / Complete Trip
+O00001,O00001-2,R0002,false,35.0,25.0,513.17,513.2,2400.0,2,2,3,0.0000,5663.5,87395.1,0.0,100.2,93158.8,25.88,Auxiliary (P_aux),72.0,68.58,23.42,Continue / Complete Trip
+O00002,O00002-1,R0013,false,35.0,25.0,1030.57,1030.6,2400.0,2,2,3,0.0000,11373.7,102917.2,0.0,129.1,114419.9,31.78,Auxiliary (P_aux),78.0,73.80,24.20,Continue / Complete Trip
+O00002,O00002-2,R0002,false,35.0,25.0,593.54,593.5,2700.0,2,3,3,0.0000,6550.5,98806.2,0.0,113.7,105470.3,29.30,Auxiliary (P_aux),72.0,68.12,23.88,Continue / Complete Trip
+O00003,O00003-1,R0019,false,35.0,25.0,373.88,373.9,2400.0,2,2,3,0.0000,4126.3,83216.5,0.0,92.4,87435.2,24.29,Auxiliary (P_aux),91.0,87.79,23.21,Continue / Complete Trip
+O00006,O00006-1,R0007,true,45.0,25.0,414.50,414.5,2100.0,1,3,2,35.1808,5336.9,75435.0,88462.1,380.3,169614.3,47.12,Cooling (P_cold),47.0,40.77,26.23,Continue / Complete Trip
+O00006,O00006-2,R0013,false,35.0,25.0,419.17,419.2,1800.0,1,2,2,0.0000,4626.0,66575.0,0.0,77.1,71278.1,19.80,Auxiliary (P_aux),78.0,75.38,22.62,Continue / Complete Trip
+O00006,O00006-3,R0002,false,35.0,25.0,361.75,361.7,2400.0,2,2,3,0.0000,3992.3,82852.4,0.0,91.8,86936.5,24.15,Auxiliary (P_aux),72.0,68.81,23.19,Continue / Complete Trip
+O00008,O00008-1,R0013,false,35.0,25.0,818.58,818.6,1200.0,1,0,2,0.0000,9034.0,60557.3,0.0,81.5,69672.8,19.35,Auxiliary (P_aux),78.0,75.44,22.56,Continue / Complete Trip
+O00009,O00009-1,R0007,true,45.0,25.0,237.35,237.4,2100.0,1,3,2,37.2105,3056.1,70120.6,86974.1,365.7,160516.5,44.59,Cooling (P_cold),47.0,41.10,25.90,Continue / Complete Trip
+O00009,O00009-2,R0013,false,35.0,25.0,291.74,291.7,1800.0,1,2,2,0.0000,3219.7,62752.2,0.0,70.0,66041.9,18.34,Auxiliary (P_aux),78.0,75.57,22.43,Continue / Complete Trip
+O00009,O00009-3,R0029,false,35.0,25.0,402.53,402.5,1800.0,1,2,2,0.0000,4442.4,66075.9,0.0,76.2,70594.4,19.61,Auxiliary (P_aux),82.0,79.41,22.59,Continue / Complete Trip
+O00010,O00010-1,R0007,true,45.0,25.0,255.29,255.3,1800.0,1,2,2,41.4095,3287.1,61658.8,85108.8,365.3,150420.0,41.78,Cooling (P_cold),47.0,41.47,25.53,Continue / Complete Trip
+O00010,O00010-2,R0029,false,35.0,25.0,302.13,302.1,1800.0,1,2,2,0.0000,3334.3,63063.8,0.0,70.5,66468.7,18.46,Auxiliary (P_aux),82.0,79.56,22.44,Continue / Complete Trip
+O00010,O00010-3,R0002,false,35.0,25.0,168.18,168.2,1800.0,1,2,2,0.0000,1856.1,59045.4,0.0,63.1,60964.6,16.93,Auxiliary (P_aux),72.0,69.76,22.24,Continue / Complete Trip

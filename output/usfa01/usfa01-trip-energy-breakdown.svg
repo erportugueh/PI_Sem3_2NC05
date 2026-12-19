@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="560" viewBox="0 0 980 560">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="427.5" y="32" font-family="Arial, sans-serif" font-size="15" font-weight="bold" text-anchor="middle" fill="#111111">USFA01: Energia por viagem (USLP18) — v = 1.0 m/s, piso Vinyl, ida e volta à estação</text>
+<line x1="85" y1="450.0" x2="770" y2="450.0" stroke="#e2e2e2"/>
+<text x="75" y="454.0" font-family="Arial, sans-serif" font-size="12" text-anchor="end">0</text>
+<line x1="85" y1="372.0" x2="770" y2="372.0" stroke="#e2e2e2"/>
+<text x="75" y="376.0" font-family="Arial, sans-serif" font-size="12" text-anchor="end">10</text>
+<line x1="85" y1="294.0" x2="770" y2="294.0" stroke="#e2e2e2"/>
+<text x="75" y="298.0" font-family="Arial, sans-serif" font-size="12" text-anchor="end">20</text>
+<line x1="85" y1="216.0" x2="770" y2="216.0" stroke="#e2e2e2"/>
+<text x="75" y="220.0" font-family="Arial, sans-serif" font-size="12" text-anchor="end">30</text>
+<line x1="85" y1="138.0" x2="770" y2="138.0" stroke="#e2e2e2"/>
+<text x="75" y="142.0" font-family="Arial, sans-serif" font-size="12" text-anchor="end">40</text>
+<line x1="85" y1="60.0" x2="770" y2="60.0" stroke="#e2e2e2"/>
+<text x="75" y="64.0" font-family="Arial, sans-serif" font-size="12" text-anchor="end">50</text>
+<rect x="94.1" y="443.2" width="27.4" height="6.81" fill="#1f77b4"/>
+<rect x="94.1" y="310.3" width="27.4" height="132.87" fill="#ff7f0e"/>
+<rect x="94.1" y="126.1" width="27.4" height="184.20" fill="#2ca02c"/>
+<rect x="94.1" y="125.3" width="27.4" height="0.79" fill="#d62728"/>
+<text x="107.8" y="464" font-family="Arial, sans-serif" font-size="10" text-anchor="end" transform="rotate(-45 107.8 464)">O00001-1 (R0007, refr.)</text>
+<rect x="139.8" y="437.7" width="27.4" height="12.27" fill="#1f77b4"/>
+<rect x="139.8" y="248.4" width="27.4" height="189.36" fill="#ff7f0e"/>
+<rect x="139.8" y="248.4" width="27.4" height="0.00" fill="#2ca02c"/>
+<rect x="139.8" y="248.2" width="27.4" height="0.22" fill="#d62728"/>
+<text x="153.5" y="464" font-family="Arial, sans-serif" font-size="10" text-anchor="end" transform="rotate(-45 153.5 464)">O00001-2 (R0002)</text>
+<rect x="185.5" y="425.4" width="27.4" height="24.64" fill="#1f77b4"/>
+<rect x="185.5" y="202.4" width="27.4" height="222.99" fill="#ff7f0e"/>
+<rect x="185.5" y="202.4" width="27.4" height="0.00" fill="#2ca02c"/>
+<rect x="185.5" y="202.1" width="27.4" height="0.28" fill="#d62728"/>
+<text x="199.2" y="464" font-family="Arial, sans-serif" font-size="10" text-anchor="end" transform="rotate(-45 199.2 464)">O00002-1 (R0013)</text>
+<rect x="231.1" y="435.8" width="27.4" height="14.19" fill="#1f77b4"/>
+<rect x="231.1" y="221.7" width="27.4" height="214.08" fill="#ff7f0e"/>
+<rect x="231.1" y="221.7" width="27.4" height="0.00" fill="#2ca02c"/>
+<rect x="231.1" y="221.5" width="27.4" height="0.25" fill="#d62728"/>
+<text x="244.8" y="464" font-family="Arial, sans-serif" font-size="10" text-anchor="end" transform="rotate(-45 244.8 464)">O00002-2 (R0002)</text>
+<rect x="276.8" y="441.1" width="27.4" height="8.94" fill="#1f77b4"/>
+<rect x="276.8" y="260.8" width="27.4" height="180.30" fill="#ff7f0e"/>
+<rect x="276.8" y="260.8" width="27.4" height="0.00" fill="#2ca02c"/>
+<rect x="276.8" y="260.6" width="27.4" height="0.20" fill="#d62728"/>
+<text x="290.5" y="464" font-family="Arial, sans-serif" font-size="10" text-anchor="end" transform="rotate(-45 290.5 464)">O00003-1 (R0019)</text>
+<rect x="322.5" y="438.4" width="27.4" height="11.56" fill="#1f77b4"/>
+<rect x="322.5" y="275.0" width="27.4" height="163.44" fill="#ff7f0e"/>
+<rect x="322.5" y="83.3" width="27.4" height="191.67" fill="#2ca02c"/>
+<rect x="322.5" y="82.5" width="27.4" height="0.82" fill="#d62728"/>
+<text x="336.2" y="464" font-family="Arial, sans-serif" font-size="10" text-anchor="end" transform="rotate(-45 336.2 464)">O00006-1 (R0007, refr.)</text>
+<rect x="368.1" y="440.0" width="27.4" height="10.02" fill="#1f77b4"/>
+<rect x="368.1" y="295.7" width="27.4" height="144.25" fill="#ff7f0e"/>
+<rect x="368.1" y="295.7" width="27.4" height="0.00" fill="#2ca02c"/>
+<rect x="368.1" y="295.6" width="27.4" height="0.17" fill="#d62728"/>
+<text x="381.8" y="464" font-family="Arial, sans-serif" font-size="10" text-anchor="end" transform="rotate(-45 381.8 464)">O00006-2 (R0013)</text>
+<rect x="413.8" y="441.3" width="27.4" height="8.65" fill="#1f77b4"/>
+<rect x="413.8" y="261.8" width="27.4" height="179.51" fill="#ff7f0e"/>
+<rect x="413.8" y="261.8" width="27.4" height="0.00" fill="#2ca02c"/>
+<rect x="413.8" y="261.6" width="27.4" height="0.20" fill="#d62728"/>
+<text x="427.5" y="464" font-family="Arial, sans-serif" font-size="10" text-anchor="end" transform="rotate(-45 427.5 464)">O00006-3 (R0002)</text>
+<rect x="459.5" y="430.4" width="27.4" height="19.57" fill="#1f77b4"/>
+<rect x="459.5" y="299.2" width="27.4" height="131.21" fill="#ff7f0e"/>
+<rect x="459.5" y="299.2" width="27.4" height="0.00" fill="#2ca02c"/>
+<rect x="459.5" y="299.0" width="27.4" height="0.18" fill="#d62728"/>
+<text x="473.2" y="464" font-family="Arial, sans-serif" font-size="10" text-anchor="end" transform="rotate(-45 473.2 464)">O00008-1 (R0013)</text>
+<rect x="505.1" y="443.4" width="27.4" height="6.62" fill="#1f77b4"/>
+<rect x="505.1" y="291.5" width="27.4" height="151.93" fill="#ff7f0e"/>
+<rect x="505.1" y="103.0" width="27.4" height="188.44" fill="#2ca02c"/>
+<rect x="505.1" y="102.2" width="27.4" height="0.79" fill="#d62728"/>
+<text x="518.8" y="464" font-family="Arial, sans-serif" font-size="10" text-anchor="end" transform="rotate(-45 518.8 464)">O00009-1 (R0007, refr.)</text>
+<rect x="550.8" y="443.0" width="27.4" height="6.98" fill="#1f77b4"/>
+<rect x="550.8" y="307.1" width="27.4" height="135.96" fill="#ff7f0e"/>
+<rect x="550.8" y="307.1" width="27.4" height="0.00" fill="#2ca02c"/>
+<rect x="550.8" y="306.9" width="27.4" height="0.15" fill="#d62728"/>
+<text x="564.5" y="464" font-family="Arial, sans-serif" font-size="10" text-anchor="end" transform="rotate(-45 564.5 464)">O00009-2 (R0013)</text>
+<rect x="596.5" y="440.4" width="27.4" height="9.63" fill="#1f77b4"/>
+<rect x="596.5" y="297.2" width="27.4" height="143.16" fill="#ff7f0e"/>
+<rect x="596.5" y="297.2" width="27.4" height="0.00" fill="#2ca02c"/>
+<rect x="596.5" y="297.0" width="27.4" height="0.17" fill="#d62728"/>
+<text x="610.2" y="464" font-family="Arial, sans-serif" font-size="10" text-anchor="end" transform="rotate(-45 610.2 464)">O00009-3 (R0029)</text>
+<rect x="642.1" y="442.9" width="27.4" height="7.12" fill="#1f77b4"/>
+<rect x="642.1" y="309.3" width="27.4" height="133.59" fill="#ff7f0e"/>
+<rect x="642.1" y="124.9" width="27.4" height="184.40" fill="#2ca02c"/>
+<rect x="642.1" y="124.1" width="27.4" height="0.79" fill="#d62728"/>
+<text x="655.8" y="464" font-family="Arial, sans-serif" font-size="10" text-anchor="end" transform="rotate(-45 655.8 464)">O00010-1 (R0007, refr.)</text>
+<rect x="687.8" y="442.8" width="27.4" height="7.22" fill="#1f77b4"/>
+<rect x="687.8" y="306.1" width="27.4" height="136.64" fill="#ff7f0e"/>
+<rect x="687.8" y="306.1" width="27.4" height="0.00" fill="#2ca02c"/>
+<rect x="687.8" y="306.0" width="27.4" height="0.15" fill="#d62728"/>
+<text x="701.5" y="464" font-family="Arial, sans-serif" font-size="10" text-anchor="end" transform="rotate(-45 701.5 464)">O00010-2 (R0029)</text>
+<rect x="733.5" y="446.0" width="27.4" height="4.02" fill="#1f77b4"/>
+<rect x="733.5" y="318.0" width="27.4" height="127.93" fill="#ff7f0e"/>
+<rect x="733.5" y="318.0" width="27.4" height="0.00" fill="#2ca02c"/>
+<rect x="733.5" y="317.9" width="27.4" height="0.14" fill="#d62728"/>
+<text x="747.2" y="464" font-family="Arial, sans-serif" font-size="10" text-anchor="end" transform="rotate(-45 747.2 464)">O00010-3 (R0002)</text>
+<line x1="85" y1="450" x2="770" y2="450" stroke="#000" stroke-width="1.5"/>
+<line x1="85" y1="60" x2="85" y2="450" stroke="#000" stroke-width="1.5"/>
+<text x="427.5" y="548" font-family="Arial, sans-serif" font-size="13" font-weight="bold" text-anchor="middle">Sub-encomenda (robô)</text>
+<text x="24" y="255.0" font-family="Arial, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" transform="rotate(-90 24 255.0)">Energia retirada à bateria, E (W·h; 1 W·h = 3600 J)</text>
+<text x="788" y="70" font-family="Arial, sans-serif" font-size="13" font-weight="bold">Componente</text>
+<rect x="788" y="84" width="16" height="12" fill="#1f77b4"/>
+<text x="810" y="94" font-family="Arial, sans-serif" font-size="11">Tração</text>
+<rect x="788" y="108" width="16" height="12" fill="#ff7f0e"/>
+<text x="810" y="118" font-family="Arial, sans-serif" font-size="11">Auxiliar (P_aux)</text>
+<rect x="788" y="132" width="16" height="12" fill="#2ca02c"/>
+<text x="810" y="142" font-family="Arial, sans-serif" font-size="11">Refrigeração (P_cold)</text>
+<rect x="788" y="156" width="16" height="12" fill="#d62728"/>
+<text x="810" y="166" font-family="Arial, sans-serif" font-size="11">Perdas Joule</text>
+<text x="788" y="210" font-family="Arial, sans-serif" font-size="11">Carga = máx. do robô (25 kg)</text>
+<text x="788" y="228" font-family="Arial, sans-serif" font-size="11">P_cold: USFA02, compressor</text>
+</svg>

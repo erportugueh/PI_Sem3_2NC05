@@ -1,0 +1,16 @@
+pt/ipp/isep/dei/shoprobot/planning/fsiap/data/Uslp18Data$Stop.class
+pt/ipp/isep/dei/shoprobot/planning/fsiap/usfa02/GthSensorComparator.class
+pt/ipp/isep/dei/shoprobot/planning/fsiap/usfa02/GthSensorComparator$Comparison.class
+pt/ipp/isep/dei/shoprobot/planning/fsiap/data/Uslp18Data$Station.class
+pt/ipp/isep/dei/shoprobot/planning/fsiap/data/Uslp18Data$SubOrder.class
+pt/ipp/isep/dei/shoprobot/planning/fsiap/usfa01/Usfa01Main$TripResult.class
+pt/ipp/isep/dei/shoprobot/planning/fsiap/usfa01/DeliveryTripPlanner$Segment.class
+pt/ipp/isep/dei/shoprobot/planning/fsiap/usfa01/DeliveryTripPlanner$TripProfile.class
+pt/ipp/isep/dei/shoprobot/planning/fsiap/usfa01/TripEnergyEvaluator$EnergyBreakdown.class
+pt/ipp/isep/dei/shoprobot/planning/fsiap/usfa01/DeliveryTripPlanner.class
+pt/ipp/isep/dei/shoprobot/planning/fsiap/usfa02/RefrigeratedCompartment.class
+pt/ipp/isep/dei/shoprobot/planning/fsiap/data/Uslp18Data.class
+pt/ipp/isep/dei/shoprobot/planning/fsiap/data/Uslp18Data$StopType.class
+pt/ipp/isep/dei/shoprobot/planning/fsiap/usfa01/TripEnergyEvaluator.class
+pt/ipp/isep/dei/shoprobot/planning/fsiap/usfa01/TripEnergyEvaluator$Feasibility.class
+pt/ipp/isep/dei/shoprobot/planning/fsiap/data/Uslp18Data$Robot.class

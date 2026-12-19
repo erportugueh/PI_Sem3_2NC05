@@ -1,20 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="980" height="540" viewBox="0 0 980 540">
 <rect width="100%" height="100%" fill="#ffffff"/>
-<text x="405.0" y="32" font-family="Arial, sans-serif" font-size="15" font-weight="bold" text-anchor="middle" fill="#111111">USFA01: Energia por Metro vs. Carga — Robô Refrigerado (m_r = 45 kg, P_cold = 50 W)</text>
+<text x="405.0" y="32" font-family="Arial, sans-serif" font-size="15" font-weight="bold" text-anchor="middle" fill="#111111">USFA01: Energia por Metro vs. Carga — Robô Refrigerado (m_r = 45 kg, P_cold = 28 W)</text>
 <line x1="85" y1="465.0" x2="725" y2="465.0" stroke="#e2e2e2" stroke-width="1"/>
 <text x="75" y="469.0" font-family="Arial, sans-serif" font-size="12" text-anchor="end" fill="#333333">0</text>
 <line x1="85" y1="397.5" x2="725" y2="397.5" stroke="#e2e2e2" stroke-width="1"/>
-<text x="75" y="401.5" font-family="Arial, sans-serif" font-size="12" text-anchor="end" fill="#333333">33</text>
+<text x="75" y="401.5" font-family="Arial, sans-serif" font-size="12" text-anchor="end" fill="#333333">27</text>
 <line x1="85" y1="330.0" x2="725" y2="330.0" stroke="#e2e2e2" stroke-width="1"/>
-<text x="75" y="334.0" font-family="Arial, sans-serif" font-size="12" text-anchor="end" fill="#333333">67</text>
+<text x="75" y="334.0" font-family="Arial, sans-serif" font-size="12" text-anchor="end" fill="#333333">53</text>
 <line x1="85" y1="262.5" x2="725" y2="262.5" stroke="#e2e2e2" stroke-width="1"/>
-<text x="75" y="266.5" font-family="Arial, sans-serif" font-size="12" text-anchor="end" fill="#333333">100</text>
+<text x="75" y="266.5" font-family="Arial, sans-serif" font-size="12" text-anchor="end" fill="#333333">80</text>
 <line x1="85" y1="195.0" x2="725" y2="195.0" stroke="#e2e2e2" stroke-width="1"/>
-<text x="75" y="199.0" font-family="Arial, sans-serif" font-size="12" text-anchor="end" fill="#333333">133</text>
+<text x="75" y="199.0" font-family="Arial, sans-serif" font-size="12" text-anchor="end" fill="#333333">107</text>
 <line x1="85" y1="127.5" x2="725" y2="127.5" stroke="#e2e2e2" stroke-width="1"/>
-<text x="75" y="131.5" font-family="Arial, sans-serif" font-size="12" text-anchor="end" fill="#333333">167</text>
+<text x="75" y="131.5" font-family="Arial, sans-serif" font-size="12" text-anchor="end" fill="#333333">133</text>
 <line x1="85" y1="60.0" x2="725" y2="60.0" stroke="#e2e2e2" stroke-width="1"/>
-<text x="75" y="64.0" font-family="Arial, sans-serif" font-size="12" text-anchor="end" fill="#333333">200</text>
+<text x="75" y="64.0" font-family="Arial, sans-serif" font-size="12" text-anchor="end" fill="#333333">160</text>
 <line x1="85.0" y1="60" x2="85.0" y2="465" stroke="#f2f2f2" stroke-width="1"/>
 <text x="85.0" y="487" font-family="Arial, sans-serif" font-size="12" text-anchor="middle" fill="#333333">0</text>
 <line x1="191.7" y1="60" x2="191.7" y2="465" stroke="#f2f2f2" stroke-width="1"/>
@@ -34,31 +34,31 @@
 <text x="405.0" y="520" font-family="Arial, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#111111">Massa da carga, m_c (kg)</text>
 <text x="24" y="262.5" font-family="Arial, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#111111" transform="rotate(-90 24 262.5)">Energia por metro, e_m (J/m)</text>
 <text x="743" y="70" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#111111">Condições (Piso, Velocidade)</text>
-<polyline fill="none" stroke="#1f77b4" stroke-width="2.2" stroke-dasharray="6,4" points="85.0,129.8 191.7,128.6 298.3,127.3 405.0,126.1 511.7,124.9 618.3,123.6 725.0,122.4"/>
+<polyline fill="none" stroke="#1f77b4" stroke-width="2.2" stroke-dasharray="6,4" points="85.0,156.4 191.7,154.8 298.3,153.3 405.0,151.7 511.7,150.2 618.3,148.6 725.0,147.1"/>
 <line x1="743" y1="90" x2="767" y2="90" stroke="#1f77b4" stroke-width="2.5" stroke-dasharray="6,4"/>
 <text x="773" y="94" font-family="Arial, sans-serif" font-size="11" fill="#222222">Ceramic (C_rr=0.010), v=0.5 m/s</text>
-<polyline fill="none" stroke="#1f77b4" stroke-width="2.2" points="85.0,291.8 191.7,290.6 298.3,289.3 405.0,288.1 511.7,286.9 618.3,285.6 725.0,284.4"/>
+<polyline fill="none" stroke="#1f77b4" stroke-width="2.2" points="85.0,303.7 191.7,302.1 298.3,300.6 405.0,299.0 511.7,297.5 618.3,295.9 725.0,294.4"/>
 <line x1="743" y1="114" x2="767" y2="114" stroke="#1f77b4" stroke-width="2.5"/>
 <text x="773" y="118" font-family="Arial, sans-serif" font-size="11" fill="#222222">Ceramic (C_rr=0.010), v=1.0 m/s</text>
-<polyline fill="none" stroke="#1f77b4" stroke-width="2.2" stroke-dasharray="2,2" points="85.0,345.8 191.7,344.6 298.3,343.3 405.0,342.1 511.7,340.9 618.3,339.6 725.0,338.4"/>
+<polyline fill="none" stroke="#1f77b4" stroke-width="2.2" stroke-dasharray="2,2" points="85.0,352.8 191.7,351.3 298.3,349.7 405.0,348.2 511.7,346.6 618.3,345.0 725.0,343.5"/>
 <line x1="743" y1="138" x2="767" y2="138" stroke="#1f77b4" stroke-width="2.5" stroke-dasharray="2,2"/>
 <text x="773" y="142" font-family="Arial, sans-serif" font-size="11" fill="#222222">Ceramic (C_rr=0.010), v=1.5 m/s</text>
-<polyline fill="none" stroke="#ff7f0e" stroke-width="2.2" stroke-dasharray="6,4" points="85.0,124.2 191.7,122.4 298.3,120.5 405.0,118.7 511.7,116.8 618.3,114.9 725.0,113.1"/>
+<polyline fill="none" stroke="#ff7f0e" stroke-width="2.2" stroke-dasharray="6,4" points="85.0,149.4 191.7,147.1 298.3,144.7 405.0,142.4 511.7,140.1 618.3,137.7 725.0,135.4"/>
 <line x1="743" y1="162" x2="767" y2="162" stroke="#ff7f0e" stroke-width="2.5" stroke-dasharray="6,4"/>
 <text x="773" y="166" font-family="Arial, sans-serif" font-size="11" fill="#222222">Vinyl (C_rr=0.015), v=0.5 m/s</text>
-<polyline fill="none" stroke="#ff7f0e" stroke-width="2.2" points="85.0,286.2 191.7,284.4 298.3,282.5 405.0,280.7 511.7,278.8 618.3,276.9 725.0,275.1"/>
+<polyline fill="none" stroke="#ff7f0e" stroke-width="2.2" points="85.0,296.7 191.7,294.4 298.3,292.1 405.0,289.7 511.7,287.4 618.3,285.1 725.0,282.7"/>
 <line x1="743" y1="186" x2="767" y2="186" stroke="#ff7f0e" stroke-width="2.5"/>
 <text x="773" y="190" font-family="Arial, sans-serif" font-size="11" fill="#222222">Vinyl (C_rr=0.015), v=1.0 m/s</text>
-<polyline fill="none" stroke="#ff7f0e" stroke-width="2.2" stroke-dasharray="2,2" points="85.0,340.2 191.7,338.4 298.3,336.5 405.0,334.7 511.7,332.8 618.3,330.9 725.0,329.1"/>
+<polyline fill="none" stroke="#ff7f0e" stroke-width="2.2" stroke-dasharray="2,2" points="85.0,345.8 191.7,343.5 298.3,341.2 405.0,338.8 511.7,336.5 618.3,334.2 725.0,331.9"/>
 <line x1="743" y1="210" x2="767" y2="210" stroke="#ff7f0e" stroke-width="2.5" stroke-dasharray="2,2"/>
 <text x="773" y="214" font-family="Arial, sans-serif" font-size="11" fill="#222222">Vinyl (C_rr=0.015), v=1.5 m/s</text>
-<polyline fill="none" stroke="#2ca02c" stroke-width="2.2" stroke-dasharray="6,4" points="85.0,107.5 191.7,103.8 298.3,100.0 405.0,96.3 511.7,92.6 618.3,88.9 725.0,85.1"/>
+<polyline fill="none" stroke="#2ca02c" stroke-width="2.2" stroke-dasharray="6,4" points="85.0,128.4 191.7,123.8 298.3,119.1 405.0,114.5 511.7,109.8 618.3,105.1 725.0,100.5"/>
 <line x1="743" y1="234" x2="767" y2="234" stroke="#2ca02c" stroke-width="2.5" stroke-dasharray="6,4"/>
 <text x="773" y="238" font-family="Arial, sans-serif" font-size="11" fill="#222222">Carpet (C_rr=0.030), v=0.5 m/s</text>
-<polyline fill="none" stroke="#2ca02c" stroke-width="2.2" points="85.0,269.5 191.7,265.8 298.3,262.0 405.0,258.3 511.7,254.6 618.3,250.9 725.0,247.1"/>
+<polyline fill="none" stroke="#2ca02c" stroke-width="2.2" points="85.0,275.8 191.7,271.1 298.3,266.5 405.0,261.8 511.7,257.1 618.3,252.5 725.0,247.8"/>
 <line x1="743" y1="258" x2="767" y2="258" stroke="#2ca02c" stroke-width="2.5"/>
 <text x="773" y="262" font-family="Arial, sans-serif" font-size="11" fill="#222222">Carpet (C_rr=0.030), v=1.0 m/s</text>
-<polyline fill="none" stroke="#2ca02c" stroke-width="2.2" stroke-dasharray="2,2" points="85.0,323.5 191.7,319.8 298.3,316.0 405.0,312.3 511.7,308.6 618.3,304.9 725.0,301.1"/>
+<polyline fill="none" stroke="#2ca02c" stroke-width="2.2" stroke-dasharray="2,2" points="85.0,324.9 191.7,320.2 298.3,315.6 405.0,310.9 511.7,306.3 618.3,301.6 725.0,296.9"/>
 <line x1="743" y1="282" x2="767" y2="282" stroke="#2ca02c" stroke-width="2.5" stroke-dasharray="2,2"/>
 <text x="773" y="286" font-family="Arial, sans-serif" font-size="11" fill="#222222">Carpet (C_rr=0.030), v=1.5 m/s</text>
 </svg>
